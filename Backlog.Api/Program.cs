@@ -22,6 +22,11 @@ builder.Services.AddCors(o => o.AddPolicy("Frontend", p =>
 
 var app = builder.Build();
 
+using (var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<BacklogDbContext>().Database.Migrate();
+}
+
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
@@ -30,10 +35,33 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("Frontend");
 
+var appPassword = app.Configuration["AppPassword"];
+app.Use(async (context, next) => 
+{
+    // Let CORS preflights and the keep-awake ping through without a password
+    if (HttpMethods.IsOptions(context.Request.Method) ||
+        context.Request.Path.StartsWithSegments("/api/ping"))
+    {
+        await next();
+        return;
+    }
+
+    if (string.IsNullOrEmpty(appPassword) ||
+        context.Request.Headers["X-API-Key"] != appPassword)
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        return;
+    }
+
+    await next();
+});
+
 app.UseHttpsRedirection();
 
 app.UseAuthorization();
 
 app.MapControllers();
+
+app.MapGet("/api/ping", () => "ok");   // never touches the database
 
 app.Run();

@@ -25,3 +25,10 @@ Content-Type: application/json
 ### Delete an item (paste a real id)
 DELETE  {{host}}/api/backlogitems/f6262f92-05f9-4a4d-b5c3-5e2d20e3a89a
 Content-Type: application/json
+
+### Expect 200 and your items
+GET {{host}}/api/backlogitems
+X-API-Key: {{$dotenv API_KEY}}
+
+### expect 200 "ok", no password needed
+GET {{host}}/api/ping
