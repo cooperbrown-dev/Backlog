@@ -35,7 +35,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors("Frontend");
 
-var appPassword = app.Configuration["AppPassword"];
+var apiKey = app.Configuration["ApiKey"];
 app.Use(async (context, next) => 
 {
     // Let CORS preflights and the keep-awake ping through without a password
@@ -46,8 +46,8 @@ app.Use(async (context, next) =>
         return;
     }
 
-    if (string.IsNullOrEmpty(appPassword) ||
-        context.Request.Headers["X-API-Key"] != appPassword)
+    if (string.IsNullOrEmpty(apiKey) ||
+        context.Request.Headers["X-API-Key"] != apiKey)
     {
         context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         return;
