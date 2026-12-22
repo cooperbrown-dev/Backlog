@@ -6,6 +6,7 @@ import { BacklogStore } from '../stores/backlog.store';
 import { BacklogItem } from '../models/backlog-item';
 import { BacklogStatus } from '../enums/backlog-status';
 import { Category } from '../enums/category';
+import { API_KEY_STORAGE_KEY } from '../interceptors/api-key.interceptor';
 
 @Component({
   selector: 'app-home',
@@ -39,6 +40,17 @@ export class HomePage implements OnInit {
   newType = signal(Category.Movie);
   readonly BacklogStatus = BacklogStatus;
 
+  apiKeyInput = signal('');
+  hasApiKey = signal(!!localStorage.getItem(API_KEY_STORAGE_KEY));
+
+  saveApiKey() {
+    if (this.apiKeyInput().trim()) {
+      localStorage.setItem(API_KEY_STORAGE_KEY, this.apiKeyInput().trim());
+      this.hasApiKey.set(true);
+      this.store.load();
+    }
+  }
+  
   ngOnInit() {
     this.store.load();
   }
